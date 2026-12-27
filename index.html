@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZRA Sentinel - National Transit Cargo Monitoring Portal</title>
+    <meta name="description" content="Zambia Revenue Authority National Transit Cargo Monitoring System. Official Operations Gateway." />
+    <meta property="og:title" content="ZRA Sentinel - National Transit Cargo Monitoring Portal" />
+    <meta property="og:description" content="Zambia Revenue Authority National Transit Cargo Monitoring System. Official Operations Gateway." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- Master CSS -->
+    <link rel="stylesheet" href="./css/style.css" />
+
+    <!-- Theme Initialization Script (Immediate execution prevents FOIC) -->
+    <script src="./js/common/theme.js"></script>
+
+    <style>
+      .portal-viewport {
+        min-height: 100vh;
+        width: 100vw;
+        background: radial-gradient(circle at 50% 22%, #00254d 0%, #001428 60%, #000812 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        overflow-y: auto;
+        color: var(--white);
+        padding: 2.5rem 1rem;
+      }
+
+      .portal-grid-pattern {
+        position: absolute;
+        inset: 0;
+        background-image: 
+          linear-gradient(rgba(255, 215, 0, 0.025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 215, 0, 0.025) 1px, transparent 1px);
+        background-size: 40px 40px;
+        pointer-events: none;
+      }
+
+      /* Clean Top Status Header */
+      .portal-top-bar {
+        height: 64px;
+        border-bottom: 1px solid var(--command-border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 2rem;
+        background: rgba(0, 24, 48, 0.65);
+        backdrop-filter: blur(10px);
+        z-index: 20;
+      }
+
+      .portal-brand-crest {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+
+      .crest-shield {
+        width: 36px;
+        height: 36px;
+        border: 1px solid var(--royal-gold);
+        background: #001933;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--royal-gold);
+        font-size: 1.15rem;
+        box-shadow: 0 0 12px rgba(255, 215, 0, 0.2);
+      }
+
+      .portal-stage {
+        max-width: 980px;
+        width: 100%;
+        margin: 2.5rem auto;
+        padding: 0 1.5rem;
+        position: relative;
+        z-index: 10;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* View Animations */
+      .portal-view {
+        width: 100%;
+        display: none;
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .portal-view.active {
+        display: block;
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* View 1: Welcome Hero Screen */
+      .welcome-card-shell {
+        text-align: center;
+        background: rgba(7, 21, 38, 0.85);
+        border: 1px solid var(--command-border);
+        border-radius: var(--radius-lg);
+        padding: 3.5rem 2.5rem;
+        backdrop-filter: blur(14px);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+        max-width: 760px;
+        margin: 0 auto;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .welcome-card-shell::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 20%;
+        right: 20%;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--royal-gold), transparent);
+      }
+
+      .coat-of-arms-emblem {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 1.5rem auto;
+        background: radial-gradient(circle, rgba(255, 215, 0, 0.15) 0%, rgba(0, 31, 63, 0.8) 70%);
+        border: 2px solid var(--royal-gold);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--royal-gold);
+        font-size: 2.2rem;
+        box-shadow: 0 0 24px rgba(255, 215, 0, 0.25);
+      }
+
+      .republic-badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255, 215, 0, 0.1);
+        border: 1px solid rgba(255, 215, 0, 0.3);
+        padding: 0.35rem 0.9rem;
+        border-radius: 20px;
+        font-family: var(--font-headings);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--royal-gold);
+        margin-bottom: 1.25rem;
+      }
+
+      .welcome-title {
+        font-size: 2.6rem;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        color: var(--white);
+        margin-bottom: 0.75rem;
+        line-height: 1.15;
+      }
+
+      .welcome-title span {
+        color: var(--royal-gold);
+      }
+
+      .welcome-subtitle {
+        color: var(--text-muted);
+        font-size: 1.05rem;
+        line-height: 1.6;
+        max-width: 580px;
+        margin: 0 auto 2.5rem auto;
+      }
+
+      .welcome-action-group {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1.25rem;
+      }
+
+      .welcome-action-group .btn {
+        padding: 0.9rem 2rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      /* View 2: Role Selection Cards */
+      .role-selection-wrap {
+        width: 100%;
+      }
+
+      .section-nav-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-muted);
+        font-size: 0.82rem;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 0.5rem 0;
+        margin-bottom: 1.25rem;
+        transition: color 0.15s ease;
+      }
+
+      .section-nav-back:hover {
+        color: var(--royal-gold);
+      }
+
+      .role-header-banner {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+
+      .role-header-banner h2 {
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 0.35rem;
+      }
+
+      .role-header-banner p {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      .role-selection-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+      }
+
+      .clearance-card {
+        background: rgba(7, 21, 38, 0.88);
+        border: 1px solid var(--command-border-subtle);
+        border-radius: var(--radius-md);
+        padding: 1.65rem 1.4rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        cursor: pointer;
+        transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+        backdrop-filter: blur(10px);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .clearance-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: transparent;
+        transition: background 0.2s;
+      }
+
+      .clearance-card:hover {
+        border-color: var(--royal-gold);
+        transform: translateY(-4px);
+        background: rgba(12, 32, 56, 0.96);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      }
+
+      .clearance-card:hover::before {
+        background: var(--royal-gold);
+      }
+
+      .card-icon-box {
+        width: 48px;
+        height: 48px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+        color: var(--royal-gold);
+        margin-bottom: 1.25rem;
+      }
+
+      .card-icon-box.police { color: #64b5f6; }
+      .card-icon-box.engineer { color: #ffd54f; }
+      .card-icon-box.border { color: #81c784; }
+
+      .clearance-card h3 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin-bottom: 0.35rem;
+        color: #fff;
+      }
+
+      .clearance-card .role-subtitle {
+        font-size: 0.72rem;
+        color: var(--royal-gold);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 0.75rem;
+      }
+
+      .clearance-card .role-desc {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        line-height: 1.45;
+        margin-bottom: 1.5rem;
+      }
+
+      .clearance-card .meta-strip {
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        padding-top: 0.85rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.72rem;
+        font-family: var(--font-mono);
+      }
+
+      .clearance-card .officer-demo-name {
+        font-size: 0.75rem;
+        color: #b0bec5;
+        font-weight: 500;
+        display: block;
+        margin-top: 0.2rem;
+      }
+
+      /* Manual Authenticator Box */
+      .auth-quick-terminal {
+        background: rgba(7, 21, 38, 0.92);
+        border: 1px solid var(--command-border);
+        border-radius: var(--radius-md);
+        padding: 1.5rem 2rem;
+        max-width: 520px;
+        margin: 0 auto;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+      }
+
+      /* View 3: Dynamic Sign Up Screen */
+      .signup-card-shell {
+        background: rgba(7, 21, 38, 0.92);
+        border: 1px solid var(--command-border);
+        border-radius: var(--radius-lg);
+        padding: 2.25rem 2rem;
+        backdrop-filter: blur(14px);
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7);
+        max-width: 680px;
+        width: 100%;
+        margin: 0 auto;
+      }
+
+      .role-segmented-selector {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        background: rgba(0, 15, 30, 0.6);
+        border: 1px solid var(--command-border-subtle);
+        border-radius: var(--radius-md);
+        padding: 6px;
+        margin-bottom: 1.75rem;
+      }
+
+      .role-segment-btn {
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text-muted);
+        padding: 0.65rem 0.5rem;
+        border-radius: 6px;
+        font-family: var(--font-headings);
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.2s ease;
+      }
+
+      .role-segment-btn:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.04);
+      }
+
+      .role-segment-btn.active {
+        background: rgba(255, 215, 0, 0.15);
+        border-color: var(--royal-gold);
+        color: var(--royal-gold);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      }
+
+      .signup-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+
+      .full-span {
+        grid-column: 1 / -1;
+      }
+
+      .role-dynamic-section {
+        background: rgba(0, 24, 48, 0.5);
+        border: 1px solid rgba(255, 215, 0, 0.2);
+        border-radius: var(--radius-sm);
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.25rem;
+        grid-column: 1 / -1;
+      }
+
+      .role-dynamic-header {
+        font-family: var(--font-headings);
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--royal-gold);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      /* Modal Registration Success */
+      .registration-success-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 10, 20, 0.88);
+        backdrop-filter: blur(8px);
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .success-credential-badge {
+        background: #001f3f;
+        border: 2px solid var(--royal-gold);
+        border-radius: 10px;
+        width: 480px;
+        padding: 2rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        text-align: center;
+        animation: toastIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .portal-footer {
+        border-top: 1px solid var(--command-border-subtle);
+        padding: 1.25rem 2rem;
+        background: rgba(0, 15, 30, 0.85);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: var(--text-dim);
+        z-index: 10;
+      }
+
+      @media (max-width: 820px) {
+        .role-selection-grid {
+          grid-template-columns: 1fr;
+        }
+        .signup-form-grid {
+          grid-template-columns: 1fr;
+        }
+        .welcome-action-group {
+          flex-direction: column;
+        }
+        .welcome-action-group .btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="portal-viewport">
+      <div class="portal-grid-pattern"></div>
+
+      <!-- Quick Theme Toggle Floating Control -->
+      <div style="position: fixed; top: 18px; right: 20px; z-index: 1000;">
+        <button id="btn-theme-toggle" class="btn btn-ghost btn-sm" title="Toggle Light / Dark Mode" style="border-radius: 20px; padding: 0.45rem 0.85rem; display: flex; align-items: center; gap: 6px; background: var(--command-panel); border: 1px solid var(--command-border); box-shadow: 0 4px 16px rgba(0,0,0,0.3);">
+          <i class="fa-solid fa-sun" style="color: var(--royal-gold);"></i>
+          <span class="theme-text-label" style="font-size: 0.75rem; font-weight: 600;">Theme</span>
+        </button>
+      </div>
+
+      <!-- Main Operational Stage -->
+      <main class="portal-stage">
+        
+        <!-- ==========================================
+             VIEW 1: CLEAN PROFESSIONAL WELCOME
+             ========================================== -->
+        <div id="view-welcome" class="portal-view active">
+          <div class="welcome-card-shell">
+            <div class="coat-of-arms-emblem">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+
+            <div class="republic-badge-pill">
+              <i class="fa-solid fa-certificate"></i> Republic of Zambia · Customs & Border Security
+            </div>
+
+            <h1 class="welcome-title">
+              Welcome to <span>ZRA Sentinel</span>
+            </h1>
+
+            <p class="welcome-subtitle">
+              National electronic transit cargo tracking and anti-tamper security network. Access the operational command center or register authorized government officer credentials.
+            </p>
+
+            <div class="welcome-action-group">
+              <button id="btn-goto-login" class="btn btn-primary" onclick="window.switchView('login')">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Officer Sign In
+              </button>
+              <button id="btn-goto-signup" class="btn btn-ghost" onclick="window.switchView('signup')">
+                <i class="fa-solid fa-user-plus"></i> New Officer Registration
+              </button>
+            </div>
+
+            <div style="margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; justify-content: center; gap: 2rem; font-size: 0.75rem; color: var(--text-dim); font-family: var(--font-mono);">
+              <span><i class="fa-solid fa-satellite" style="color: var(--royal-gold);"></i> Real-Time GPS Corridors</span>
+              <span><i class="fa-solid fa-lock" style="color: var(--frosted-grass);"></i> Cryptographic E-Seals</span>
+              <span><i class="fa-solid fa-scale-balanced" style="color: #64b5f6;"></i> COMESA / SADC Treaty</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             VIEW 2: ROLE SELECTION WITH CARDS
+             ========================================== -->
+        <div id="view-login" class="portal-view">
+          <div class="role-selection-wrap">
+            <button class="section-nav-back" onclick="window.switchView('welcome')">
+              <i class="fa-solid fa-arrow-left"></i> Back to Welcome
+            </button>
+
+            <div class="role-header-banner">
+              <h2>Select Operational Role</h2>
+              <p>Choose your authorized division clearance card or authenticate with official credentials.</p>
+            </div>
+
+            <!-- The 3 Operational Roles -->
+            <div class="role-selection-grid">
+              
+              <!-- Role 1: Sentinel Hub (Police & Customs Interceptor) -->
+              <div class="clearance-card" onclick="window.quickLogin('police')">
+                <div>
+                  <div class="card-icon-box police">
+                    <i class="fa-solid fa-satellite-dish"></i>
+                  </div>
+                  <h3>Sentinel Hub</h3>
+                  <div class="role-subtitle">Transit Police & Interceptor Command</div>
+                  <div class="role-desc">
+                    Live GIS fleet surveillance, real-time corridor geofence enforcement, and emergency tamper alarm intercept dispatch.
+                  </div>
+                </div>
+                <div>
+                  <div class="meta-strip">
+                    <span>CLEARANCE: LEVEL 3</span>
+                    <span style="color: var(--royal-gold); font-weight: 700;">ENTER HUB &rarr;</span>
+                  </div>
+                  <span class="officer-demo-name font-mono">
+                    <i class="fa-solid fa-user-shield" style="font-size: 10px; margin-right: 4px;"></i> Insp. Mwamba Chilufya (ZP-8842)
+                  </span>
+                </div>
+              </div>
+
+              <!-- Role 2: Sentinel Control (Hardware Engineer) -->
+              <div class="clearance-card" onclick="window.quickLogin('engineer')">
+                <div>
+                  <div class="card-icon-box engineer">
+                    <i class="fa-solid fa-microchip"></i>
+                  </div>
+                  <h3>Sentinel Control</h3>
+                  <div class="role-subtitle">Hardware & IoT Diagnostics</div>
+                  <div class="role-desc">
+                    E-Seal hardware health registry, cellular signal (dBm) telemetry, battery gauge, and remote OTA crypto wipe terminal.
+                  </div>
+                </div>
+                <div>
+                  <div class="meta-strip">
+                    <span>CLEARANCE: LEVEL 4</span>
+                    <span style="color: var(--royal-gold); font-weight: 700;">ENTER CONTROL &rarr;</span>
+                  </div>
+                  <span class="officer-demo-name font-mono">
+                    <i class="fa-solid fa-screwdriver-wrench" style="font-size: 10px; margin-right: 4px;"></i> Eng. Kondwani Banda (ZRA-ENG-049)
+                  </span>
+                </div>
+              </div>
+
+              <!-- Role 3: Sentinel Gate (Border Clearance Officer) -->
+              <div class="clearance-card" onclick="window.quickLogin('border')">
+                <div>
+                  <div class="card-icon-box border">
+                    <i class="fa-solid fa-truck-ramp-box"></i>
+                  </div>
+                  <h3>Sentinel Gate</h3>
+                  <div class="role-subtitle">Border Checkpoint Clearance</div>
+                  <div class="role-desc">
+                    Inbound transit manifest arming, outbound exit seal verification, optical camera barcode scanner, and station inventory.
+                  </div>
+                </div>
+                <div>
+                  <div class="meta-strip">
+                    <span>CLEARANCE: LEVEL 2</span>
+                    <span style="color: var(--royal-gold); font-weight: 700;">ENTER GATE &rarr;</span>
+                  </div>
+                  <span class="officer-demo-name font-mono">
+                    <i class="fa-solid fa-stamp" style="font-size: 10px; margin-right: 4px;"></i> Officer Thandiwe Zulu (ZRA-BDR-112)
+                  </span>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Direct Credential Sign-in Panel -->
+            <div class="auth-quick-terminal">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--command-border-subtle);">
+                <span style="font-family: var(--font-headings); font-weight: 700; font-size: 0.85rem; color: var(--text-main);">
+                  <i class="fa-solid fa-key" style="color: var(--royal-gold); margin-right: 0.35rem;"></i> Officer Passcode Sign-in
+                </span>
+                <span class="clean-meta font-mono">SECURE GATEWAY</span>
+              </div>
+
+              <form id="form-login">
+                <div class="command-form-group">
+                  <label class="command-label" for="login-identifier">Service ID / Registered Email / Role Key</label>
+                  <input 
+                    type="text" 
+                    id="login-identifier" 
+                    class="command-input" 
+                    placeholder="e.g. police, engineer, border, or name@zra.org.zm"
+                    required
+                  />
+                </div>
+
+                <div class="command-form-group">
+                  <label class="command-label" for="login-passcode">Officer Security Passcode</label>
+                  <input 
+                    type="password" 
+                    id="login-passcode" 
+                    class="command-input font-mono" 
+                    placeholder="••••••••••••"
+                  />
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.7rem; margin-top: 0.5rem;">
+                  <i class="fa-solid fa-fingerprint"></i> Authenticate & Enter Console
+                </button>
+              </form>
+
+              <div id="login-error-alert" style="display: none; margin-top: 0.85rem; padding: 0.6rem; background: rgba(211, 47, 47, 0.2); border: 1px solid var(--crimson-alert); border-radius: 4px; font-size: 0.8rem; color: #ff8a80; text-align: center;"></div>
+
+              <div style="text-align: center; margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
+                Need new officer access? 
+                <a href="javascript:void(0)" onclick="window.switchView('signup')" style="color: var(--royal-gold); font-weight: 600; text-decoration: underline;">
+                  Register New Account
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             VIEW 3: DYNAMIC OFFICER REGISTRATION
+             ========================================== -->
+        <div id="view-signup" class="portal-view">
+          <div class="signup-card-shell">
+            <button class="section-nav-back" onclick="window.switchView('welcome')">
+              <i class="fa-solid fa-arrow-left"></i> Back to Welcome
+            </button>
+
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+              <h2 style="font-size: 1.65rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">
+                Officer Registration & Onboarding
+              </h2>
+              <p style="color: var(--text-muted); font-size: 0.88rem;">
+                Select your service department to load the required verification credentials.
+              </p>
+            </div>
+
+            <!-- Dynamic Role Selector (Segmented Tabs) -->
+            <div class="role-segmented-selector">
+              <button type="button" class="role-segment-btn active" data-role="police" onclick="window.setSignupRole('police')">
+                <i class="fa-solid fa-satellite-dish"></i>
+                <span>Police Interceptor</span>
+              </button>
+              <button type="button" class="role-segment-btn" data-role="engineer" onclick="window.setSignupRole('engineer')">
+                <i class="fa-solid fa-microchip"></i>
+                <span>Systems Engineer</span>
+              </button>
+              <button type="button" class="role-segment-btn" data-role="border" onclick="window.setSignupRole('border')">
+                <i class="fa-solid fa-truck-ramp-box"></i>
+                <span>Border Clearance</span>
+              </button>
+            </div>
+
+            <form id="form-registration">
+              <div class="signup-form-grid">
+                
+                <!-- Universal Officer Fields -->
+                <div class="command-form-group">
+                  <label class="command-label" for="reg-name">Officer Full Name</label>
+                  <input 
+                    type="text" 
+                    id="reg-name" 
+                    class="command-input" 
+                    placeholder="e.g. Lt. Kabwe Musonda" 
+                    required 
+                  />
+                </div>
+
+                <div class="command-form-group">
+                  <label class="command-label" for="reg-email">Official Government Email</label>
+                  <input 
+                    type="email" 
+                    id="reg-email" 
+                    class="command-input" 
+                    placeholder="e.g. k.musonda@zra.org.zm" 
+                    required 
+                  />
+                </div>
+
+                <div class="command-form-group">
+                  <label class="command-label" for="reg-phone">Official Mobile Telemetry Phone</label>
+                  <input 
+                    type="tel" 
+                    id="reg-phone" 
+                    class="command-input font-mono" 
+                    placeholder="+260 977 458921" 
+                    required 
+                  />
+                </div>
+
+                <div class="command-form-group">
+                  <label class="command-label" for="reg-passcode">Security Passcode Token</label>
+                  <input 
+                    type="password" 
+                    id="reg-passcode" 
+                    class="command-input font-mono" 
+                    placeholder="••••••••••••" 
+                    required 
+                  />
+                </div>
+
+                <!-- DYNAMIC ROLE-SPECIFIC CREDENTIAL SECTION -->
+                <div id="dynamic-role-fields" class="role-dynamic-section">
+                  <!-- Injected dynamically by JS based on selected role -->
+                </div>
+
+                <!-- Terms -->
+                <div class="full-span" style="display: flex; align-items: flex-start; gap: 0.6rem; margin-top: 0.5rem;">
+                  <input type="checkbox" id="reg-terms" required style="margin-top: 0.2rem; accent-color: var(--royal-gold);" />
+                  <label for="reg-terms" style="font-size: 0.76rem; color: var(--text-muted); line-height: 1.4;">
+                    I certify that I am an authorized officer of the Republic of Zambia and accept the Government Electronic Communications and Transactions Act.
+                  </label>
+                </div>
+
+                <div class="full-span" style="margin-top: 0.85rem;">
+                  <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem; font-size: 0.92rem;">
+                    <i class="fa-solid fa-id-card-clip"></i> Submit Registration & Provision Credentials
+                  </button>
+                </div>
+
+              </div>
+            </form>
+
+            <div style="text-align: center; margin-top: 1.25rem; font-size: 0.82rem; color: var(--text-muted);">
+              Already have an officer account? 
+              <a href="javascript:void(0)" onclick="window.switchView('login')" style="color: var(--royal-gold); font-weight: 600; text-decoration: underline;">
+                Sign In to Your Module
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- Onboarding Success Modal View -->
+    <div id="modal-registration-success" class="registration-success-overlay">
+      <div class="success-credential-badge">
+        <div style="width: 58px; height: 58px; margin: 0 auto 1rem auto; background: rgba(76, 175, 80, 0.15); border: 2px solid var(--frosted-grass); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--frosted-grass); font-size: 1.8rem;">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+
+        <h3 style="font-size: 1.4rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.4rem;">
+          Officer Credentials Provisioned
+        </h3>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.25rem;">
+          Your digital access token has been authenticated by the Zambia Revenue Authority Security Controller.
+        </p>
+
+        <div style="background: var(--command-surface); border: 1px solid var(--command-border); border-radius: 6px; padding: 1rem; text-align: left; margin-bottom: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem; font-size: 0.78rem;">
+            <span style="color: var(--text-muted);">Officer Name:</span>
+            <strong id="success-officer-name" style="color: var(--text-main);">--</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem; font-size: 0.78rem;">
+            <span style="color: var(--text-muted);">Assigned Badge:</span>
+            <strong id="success-badge-id" class="font-mono" style="color: var(--royal-gold);">--</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem; font-size: 0.78rem;">
+            <span style="color: var(--text-muted);">Assigned Station:</span>
+            <strong id="success-station-name" style="color: var(--text-main);">--</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 0.78rem;">
+            <span style="color: var(--text-muted);">Security Clearance:</span>
+            <strong id="success-clearance-level" style="color: var(--frosted-grass);">LEVEL 3 VERIFIED</strong>
+          </div>
+        </div>
+
+        <button id="btn-proceed-dashboard" class="btn btn-primary" style="width: 100%; padding: 0.8rem; font-size: 0.92rem;">
+          Proceed to Operational Console &rarr;
+        </button>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="./js/common/auth.js"></script>
+    <script>
+      let activeSignupRole = 'police';
+      let pendingRedirectUrl = 'dashboard-hub.html';
+
+      // Role Dynamic Schema Templates
+      const ROLE_FIELD_TEMPLATES = {
+        police: `
+          <div class="role-dynamic-header">
+            <i class="fa-solid fa-satellite-dish"></i> Zambia Police Interceptor Credentials
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+            <div class="command-form-group">
+              <label class="command-label" for="reg-badge">Police Service Badge Number</label>
+              <input type="text" id="reg-badge" class="command-input font-mono" placeholder="e.g. ZP-9482" required value="ZP-9482" />
+            </div>
+            <div class="command-form-group">
+              <label class="command-label" for="reg-division">Highway Patrol Division</label>
+              <select id="reg-division" class="command-select">
+                <option value="Lusaka Command Central">Lusaka Highway Command</option>
+                <option value="Copperbelt T2 Division">Copperbelt T2 Interceptor Division</option>
+                <option value="Southern Highway Patrol">Southern Highway Patrol (T1)</option>
+                <option value="Great North Interceptor Unit">Great North Interceptor Unit</option>
+              </select>
+            </div>
+            <div class="command-form-group">
+              <label class="command-label" for="reg-callsign">Radio Callsign</label>
+              <input type="text" id="reg-callsign" class="command-input font-mono" placeholder="e.g. EAGLE-ALPHA-4" required value="EAGLE-ALPHA-4" />
+            </div>
+            <div class="command-form-group">
+              <label class="command-label" for="reg-rank">Officer Rank</label>
+              <select id="reg-rank" class="command-select">
+                <option value="Inspector">Inspector of Police</option>
+                <option value="Chief Inspector">Chief Inspector</option>
+                <option value="Superintendent">Superintendent</option>
+                <option value="Customs Patrol Sergeant">Customs Patrol Sergeant</option>
+              </select>
+            </div>
+          </div>
+        `,
+        engineer: `
+          <div class="role-dynamic-header">
+            <i class="fa-solid fa-microchip"></i> Hardware Diagnostics & MDM Credentials
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+            <div class="command-form-group">
+              <label class="command-label" for="reg-badge">EIZ Engineering Registration ID</label>
+              <input type="text" id="reg-badge" class="command-input font-mono" placeholder="e.g. EIZ-PROF-4012" required value="EIZ-PROF-4012" />
+            </div>
+            <div class="command-form-group">
+              <label class="command-label" for="reg-division">Hardware Depot Assignment</label>
+              <select id="reg-division" class="command-select">
+                <option value="Lusaka Central Electronics Lab">Lusaka Central Electronics Lab</option>
+                <option value="Ndola Heavy Telemetry Workshop">Ndola Heavy Telemetry Workshop</option>
+                <option value="Chirundu Mobile Diagnostic Unit">Chirundu Mobile Diagnostic Unit</option>
+                <option value="Livingstone Technical Station">Livingstone Technical Station</option>
+              </select>
+            </div>
+            <div class="command-form-group">
+              <label class="command-label" for="reg-callsign">Hardware Specialization</label>
+              <select id="reg-callsign" class="command-select">
+                <option value="Cryptographic E-Seal Diagnostic">Cryptographic E-Seal Diagnostics</option>
+                <option value="Cellular 4G/IoT Telemetry Modems">Cellular 4G/IoT Telemetry Modems</option>
+                <option value="Tamper Wire Optical Sensors">Tamper Wire Optical Sensors</option>
+                <option value="Firmware & Embedded Systems">Firmware & Embedded Systems</option>
+              </select>
+            </div>
+            <div class="command-form-group">
+              <label class="command-label" for="reg-rank">Cryptographic Clearance</label>
+              <select id="reg-rank" class="command-select">
+                <option value="Level 4 - Zeroize & Wipe Authorized">Level 4 - Zeroize & Wipe Authorized</option>
+                <option value="Level 3 - Diagnostic Maintenance">Level 3 - Diagnostic Maintenance</option>
+              </select>
+            </div>
+          </div>
+        `,
+        border: `
+          <div class="role-dynamic-header">
+            <i class="fa-solid fa-truck-ramp-box"></i> Customs Border Post Clearance Credentials
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+            <div class="command-form-group">
+              <label class="command-label" for="reg-badge">ASYCUDA World Operator ID</label>
+              <input type="text" id="reg-badge" class="command-input font-mono" placeholder="e.g. ZRA-ASY-2026-99" required value="ZRA-ASY-2026-99" />
+            </div>
+            <div class="command-form-group">
+              <label class="command-label" for="reg-division">Designated Border Station</label>
+              <select id="reg-division" class="command-select">
+                <option value="Chirundu One-Stop Border Post">Chirundu One-Stop Border Post</option>
+                <option value="Kazungula One-Stop Border Post">Kazungula One-Stop Border Post</option>
+                <option value="Kasumbalesa Border Post (DRC)">Kasumbalesa Border Post (DRC)</option>
+                <option value="Nakonde Border Post (Tanzania)">Nakonde Border Post (Tanzania)</option>
+                <option value="Chanida Border Post (Mozambique)">Chanida Border Post (Mozambique)</option>
+                <option value="Lusaka Central Dry Port">Lusaka Central Dry Port</option>
+              </select>
+            </div>
+            <div class="command-form-group">
+              <label class="command-label" for="reg-callsign">Clearance Bay Assignment</label>
+              <select id="reg-callsign" class="command-select">
+                <option value="Inbound Bay A (Heavy Transit)">Inbound Bay A (Heavy Transit)</option>
+                <option value="Outbound Bay B (Export Clear)">Outbound Bay B (Export Clear)</option>
+                <option value="Fast-Track Transit Corridor Bay">Fast-Track Transit Corridor Bay</option>
+              </select>
+            </div>
+            <div class="command-form-group">
+              <label class="command-label" for="reg-rank">Duty Shift Assignment</label>
+              <select id="reg-rank" class="command-select">
+                <option value="Day Shift (06:00 - 18:00 CAT)">Day Shift (06:00 - 18:00 CAT)</option>
+                <option value="Night Shift (18:00 - 06:00 CAT)">Night Shift (18:00 - 06:00 CAT)</option>
+              </select>
+            </div>
+          </div>
+        `
+      };
+
+      // Switch View Handler
+      window.switchView = function(viewName) {
+        document.querySelectorAll('.portal-view').forEach(view => {
+          view.classList.remove('active');
+        });
+
+        const target = document.getElementById(`view-${viewName}`);
+        if (target) {
+          target.classList.add('active');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      };
+
+      // Set Dynamic Role in Registration Form
+      window.setSignupRole = function(role) {
+        activeSignupRole = role;
+        document.querySelectorAll('.role-segment-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-role') === role);
+        });
+
+        const container = document.getElementById('dynamic-role-fields');
+        if (container) {
+          container.innerHTML = ROLE_FIELD_TEMPLATES[role] || '';
+        }
+      };
+
+      // Quick 1-click login from role cards
+      window.quickLogin = function(role) {
+        if (window.SentinelAuth) {
+          window.SentinelAuth.mockLogin(role);
+        } else {
+          if (role === 'police') window.location.href = 'dashboard-hub.html';
+          else if (role === 'engineer') window.location.href = 'dashboard-engineer.html';
+          else if (role === 'border') window.location.href = 'dashboard-gate.html';
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', () => {
+        // Initialize dynamic fields with default police role
+        window.setSignupRole('police');
+
+        // Form Login Handler
+        const formLogin = document.getElementById('form-login');
+        const loginId = document.getElementById('login-identifier');
+        const loginPass = document.getElementById('login-passcode');
+        const loginErr = document.getElementById('login-error-alert');
+
+        if (formLogin) {
+          formLogin.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginErr.style.display = 'none';
+
+            if (window.SentinelAuth) {
+              const res = await window.SentinelAuth.login(loginId.value, loginPass.value);
+              if (res.success) {
+                window.location.href = res.user.redirectUrl;
+              } else {
+                loginErr.style.display = 'block';
+                loginErr.textContent = res.message;
+              }
+            }
+          });
+        }
+
+        // Form Registration Handler
+        const formReg = document.getElementById('form-registration');
+        if (formReg) {
+          formReg.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('reg-name').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const passcode = document.getElementById('reg-passcode').value;
+            const badgeId = document.getElementById('reg-badge') ? document.getElementById('reg-badge').value.trim() : 'ZP-9900';
+            const station = document.getElementById('reg-division') ? document.getElementById('reg-division').value : 'Lusaka Command';
+            const callsign = document.getElementById('reg-callsign') ? document.getElementById('reg-callsign').value : 'EAGLE-1';
+            const rank = document.getElementById('reg-rank') ? document.getElementById('reg-rank').value : 'Officer';
+
+            const userPayload = {
+              name,
+              email,
+              phone,
+              password: passcode,
+              roleKey: activeSignupRole,
+              badgeId,
+              station,
+              details: { callsign, rank }
+            };
+
+            if (window.SentinelAuth) {
+              const createdUser = window.SentinelAuth.registerUser(userPayload);
+              pendingRedirectUrl = createdUser.redirectUrl;
+
+              // Populate modal
+              document.getElementById('success-officer-name').textContent = createdUser.name;
+              document.getElementById('success-badge-id').textContent = createdUser.badgeId;
+              document.getElementById('success-station-name').textContent = createdUser.station;
+              document.getElementById('success-clearance-level').textContent = activeSignupRole === 'engineer' ? 'LEVEL 4 CRYPTO' : (activeSignupRole === 'police' ? 'LEVEL 3 TACTICAL' : 'LEVEL 2 BORDER');
+
+              // Display Success Modal
+              document.getElementById('modal-registration-success').style.display = 'flex';
+            }
+          });
+        }
+
+        // Modal Proceed Button
+        const btnProceed = document.getElementById('btn-proceed-dashboard');
+        if (btnProceed) {
+          btnProceed.addEventListener('click', () => {
+            window.location.href = pendingRedirectUrl;
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

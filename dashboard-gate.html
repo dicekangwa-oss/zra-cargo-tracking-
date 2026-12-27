@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZRA Sentinel - Gate | Border Clearance Operations</title>
+    <meta name="description" content="Zambia Revenue Authority National Transit Cargo Monitoring System. Border Post Issue & Return Clearance Operations." />
+    <meta property="og:title" content="ZRA Sentinel - Gate | Border Clearance Operations" />
+    <meta property="og:description" content="Zambia Revenue Authority National Transit Cargo Monitoring System. Border Post Issue & Return Clearance Operations." />
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- Master CSS -->
+    <link rel="stylesheet" href="./css/style.css" />
+
+    <!-- Theme Initialization Script (Immediate execution prevents FOIC) -->
+    <script src="./js/common/theme.js"></script>
+  </head>
+  <body>
+    <div class="app-viewport">
+      <!-- Master Top Command Bar -->
+      <header class="top-command-bar">
+        <div class="brand-zone">
+          <div class="brand-crest">
+            <i class="fa-solid fa-truck-ramp-box" style="color: var(--royal-gold); font-size: 1.1rem;"></i>
+          </div>
+          <div class="brand-title-wrap">
+            <span class="brand-title">ZRA SENTINEL <span>·</span> GATE</span>
+            <span class="brand-sub">Border Post Entry / Exit Clearance Operations</span>
+          </div>
+        </div>
+
+        <!-- Center Module Navigation Tabs -->
+        <nav class="module-nav">
+          <a href="dashboard-hub.html" class="module-nav-link">
+            <i class="fa-solid fa-satellite-dish"></i> Sentinel Hub
+          </a>
+          <a href="dashboard-engineer.html" class="module-nav-link">
+            <i class="fa-solid fa-microchip"></i> Sentinel Control
+          </a>
+          <a href="dashboard-gate.html" class="module-nav-link active">
+            <i class="fa-solid fa-truck-ramp-box"></i> Sentinel Gate
+          </a>
+        </nav>
+
+        <!-- Right System Status & Profile -->
+        <div class="action-zone">
+          <button id="btn-theme-toggle" class="btn btn-ghost btn-sm" title="Toggle Light / Dark Mode">
+            <i class="fa-solid fa-sun" style="color: var(--royal-gold);"></i>
+          </button>
+
+          <div class="clock-telemetry" id="live-clock-text">
+            <i class="fa-regular fa-clock"></i> --:--:-- CAT
+          </div>
+
+          <div class="officer-badge">
+            <span class="avatar-dot"></span>
+            <div>
+              <div class="officer-name" id="session-user-name">Officer Thandiwe Zulu</div>
+              <div class="officer-role" id="session-user-badge">ZRA-BDR-112 · Chirundu Post</div>
+            </div>
+          </div>
+
+          <button id="btn-logout" class="btn btn-ghost btn-sm" title="Sign Out">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Operational Stage (Scrollable Surface) -->
+      <div class="full-surface-layout">
+        <div style="display: grid; grid-template-columns: 7fr 5fr; gap: 1.25rem;">
+          <!-- Left Column: Operations Workspace (Issue & Return Tabs) -->
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <!-- Tab Switcher -->
+            <div style="display: flex; gap: 4px; background: var(--slate-grey); padding: 4px; border-radius: var(--radius-md); border: 1px solid var(--command-border-subtle);">
+              <button class="btn btn-sm gate-tab-btn active" data-tab="issue" style="flex: 1; padding: 0.55rem;">
+                <i class="fa-solid fa-lock" style="color: var(--frosted-grass);"></i> Issue & Arm E-Seal (Inbound Transit)
+              </button>
+              <button class="btn btn-sm gate-tab-btn" data-tab="return" style="flex: 1; padding: 0.55rem;">
+                <i class="fa-solid fa-lock-open" style="color: var(--royal-gold);"></i> Return & Clear E-Seal (Outbound Exit)
+              </button>
+            </div>
+
+            <!-- Tab 1: Issue Device Section -->
+            <div id="section-issue" class="command-panel">
+              <div class="command-panel-header">
+                <div class="command-panel-title">
+                  <i class="fa-solid fa-file-shield"></i>
+                  Inbound Transit Manifest & Cryptographic Arming
+                </div>
+                <span class="clean-meta font-mono">PORT: CHIRUNDU ONE-STOP POST</span>
+              </div>
+
+              <form id="form-issue-device">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                  <!-- Truck Plate -->
+                  <div class="command-form-group">
+                    <label class="command-label" for="issue-plate">Truck Registration Plate</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <input 
+                        type="text" 
+                        id="issue-plate" 
+                        class="command-input" 
+                        placeholder="e.g. BAZ 8812 ZM" 
+                        required 
+                      />
+                      <button type="button" id="btn-scan-plate" class="btn btn-ghost btn-sm" title="AI Camera Optical Capture">
+                        <i class="fa-solid fa-camera"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- E-Seal Select -->
+                  <div class="command-form-group">
+                    <label class="command-label" for="issue-seal-select">E-Seal Hardware Serial</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <select id="issue-seal-select" class="command-select" required>
+                        <!-- Populated by gate.js -->
+                      </select>
+                      <button type="button" id="btn-scan-seal" class="btn btn-ghost btn-sm" title="Scan Barcode">
+                        <i class="fa-solid fa-barcode"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Declaration No -->
+                  <div class="command-form-group">
+                    <label class="command-label" for="issue-decl-no">Customs Declaration (T1 / ASYCUDA)</label>
+                    <input 
+                      type="text" 
+                      id="issue-decl-no" 
+                      class="command-input font-mono" 
+                      value="ZRA-T1-2026-10492" 
+                      required 
+                    />
+                  </div>
+
+                  <!-- Driver -->
+                  <div class="command-form-group">
+                    <label class="command-label" for="issue-driver">Commercial Driver Full Name</label>
+                    <input 
+                      type="text" 
+                      id="issue-driver" 
+                      class="command-input" 
+                      placeholder="e.g. Harrison Lungu" 
+                      required 
+                    />
+                  </div>
+
+                  <!-- Origin -->
+                  <div class="command-form-group">
+                    <label class="command-label" for="issue-origin">Port of Entry (Origin)</label>
+                    <select id="issue-origin" class="command-select">
+                      <option value="Chirundu Border">Chirundu Border Post (Zimbabwe)</option>
+                      <option value="Kazungula Border">Kazungula One-Stop (Botswana/Namibia)</option>
+                      <option value="Kasumbalesa Border">Kasumbalesa Border (DRC)</option>
+                      <option value="Nakonde Border">Nakonde Border (Tanzania)</option>
+                      <option value="Chanida Border">Chanida Border (Mozambique)</option>
+                      <option value="Lusaka Dry Port">Lusaka Central Dry Port</option>
+                    </select>
+                  </div>
+
+                  <!-- Destination -->
+                  <div class="command-form-group">
+                    <label class="command-label" for="issue-destination">Exit Border Post / Depot Destination</label>
+                    <select id="issue-destination" class="command-select">
+                      <option value="Kasumbalesa Border (DRC)">Kasumbalesa Border (DRC Export)</option>
+                      <option value="Nakonde Border (Tanzania)">Nakonde Border (Tanzania Export)</option>
+                      <option value="Lusaka Heavy Industrial Area">Lusaka Heavy Industrial Area</option>
+                      <option value="Kitwe Mining Depot">Kitwe Mining Depot</option>
+                      <option value="Ndola Refinery">Ndola Fuel Refinery</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Cargo Description -->
+                <div class="command-form-group">
+                  <label class="command-label" for="issue-cargo">Bonded Cargo Classification</label>
+                  <input 
+                    type="text" 
+                    id="issue-cargo" 
+                    class="command-input" 
+                    placeholder="e.g. 34 Metric Tons SADC Copper Cathodes" 
+                  />
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--command-border-subtle);">
+                  <button type="reset" class="btn btn-ghost">Reset Fields</button>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-lock"></i> Arm Cryptographic Seal & Authorize Transit
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Tab 2: Return Device Section (Initially hidden) -->
+            <div id="section-return" class="command-panel" style="display: none;">
+              <div class="command-panel-header">
+                <div class="command-panel-title">
+                  <i class="fa-solid fa-unlock-keyhole"></i>
+                  Transit Exit De-Arming & Seal Integrity Verification
+                </div>
+                <span class="clean-meta font-mono">PORT: CHIRUNDU EXIT BAY</span>
+              </div>
+
+              <form id="form-return-device">
+                <div class="command-form-group">
+                  <label class="command-label" for="return-seal-id">Scanned E-Seal ID to Disarm</label>
+                  <div style="display: flex; gap: 0.5rem;">
+                    <input 
+                      type="text" 
+                      id="return-seal-id" 
+                      class="command-input font-mono" 
+                      placeholder="e.g. ZRA-SEAL-9901" 
+                      required 
+                    />
+                    <button type="button" id="btn-scan-return-seal" class="btn btn-primary" title="Scan Barcode via Camera">
+                      <i class="fa-solid fa-camera"></i> Optical Scan
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Live Bound Consignment Details Preview -->
+                <div id="return-preview-card" style="display: none; background: var(--command-panel); border: 1px solid var(--command-border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1rem;">
+                  <div style="font-family: var(--font-headings); font-weight: 700; font-size: 0.82rem; color: var(--royal-gold); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
+                    <i class="fa-solid fa-circle-check" style="color: var(--frosted-grass);"></i> Verified In-Transit Record Found
+                  </div>
+                  <div id="return-consign-details"></div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                  <div class="command-form-group">
+                    <label class="command-label" for="return-condition">Physical Hardware Inspection Condition</label>
+                    <select id="return-condition" class="command-select">
+                      <option value="INTACT">INTACT: Wire loop and casing verified without tamper</option>
+                      <option value="TAMPERED">TAMPERED: Wire cut, casing breached, or seal altered</option>
+                    </select>
+                  </div>
+
+                  <div class="command-form-group">
+                    <label class="command-label" for="return-notes">Customs Officer Clearance Notes</label>
+                    <input 
+                      type="text" 
+                      id="return-notes" 
+                      class="command-input" 
+                      placeholder="e.g. Transit corridor verified. No alerts logged." 
+                    />
+                  </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--command-border-subtle);">
+                  <button type="submit" class="btn btn-success">
+                    <i class="fa-solid fa-check-double"></i> Complete De-Arming & Issue Final Exit Clearance
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right Column: Depot Inventory & Activity Logs -->
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <!-- Station Ready E-Seals Inventory Panel -->
+            <div class="command-panel">
+              <div class="command-panel-header">
+                <div class="command-panel-title">
+                  <i class="fa-solid fa-boxes-stacked"></i>
+                  Station Seal Inventory (Standby)
+                </div>
+                <span class="clean-meta">BATTERY: 100%</span>
+              </div>
+
+              <div id="available-seals-chip-list" style="display: flex; flex-direction: column; gap: 0.45rem;">
+                <!-- Populated dynamically by gate.js -->
+              </div>
+            </div>
+
+            <!-- Gate Activity Log -->
+            <div class="command-panel">
+              <div class="command-panel-header">
+                <div class="command-panel-title">
+                  <i class="fa-solid fa-clipboard-list"></i>
+                  Border Clearance Activity Logbook
+                </div>
+                <span class="clean-meta font-mono">LIVE FEED</span>
+              </div>
+
+              <div class="tactical-table-wrapper" style="max-height: 280px; overflow-y: auto;">
+                <table class="tactical-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Action</th>
+                      <th>Seal ID</th>
+                      <th>Plate</th>
+                      <th>Officer</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gate-log-tbody">
+                    <!-- Populated dynamically by gate.js -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Optical Camera Scanner Modal Viewfinder -->
+    <div id="camera-scanner-modal" class="scanner-modal-backdrop" style="position: fixed; inset: 0; background: rgba(0, 10, 20, 0.85); z-index: 10000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(8px);">
+      <div style="background: var(--command-surface); border: 1px solid var(--royal-gold); border-radius: 8px; width: 440px; padding: 1.5rem; box-shadow: 0 10px 40px rgba(0,0,0,0.4);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <span style="font-family: var(--font-headings); font-weight: 700; color: var(--text-main); font-size: 0.95rem;">
+            <i class="fa-solid fa-camera" style="color: var(--royal-gold); margin-right: 0.35rem;"></i> Optical Barcode Scanner
+          </span>
+          <button style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.25rem;" onclick="document.getElementById('camera-scanner-modal').style.display='none'">&times;</button>
+        </div>
+
+        <div class="optical-scanner-box">
+          <div class="scanner-laser-line"></div>
+          <div class="reticle-frame">
+            <i class="fa-solid fa-barcode" style="font-size: 3rem; color: rgba(255, 215, 0, 0.3);"></i>
+          </div>
+        </div>
+
+        <div id="scanner-feedback-text" style="text-align: center; margin-top: 1rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--royal-gold);">
+          Acquiring optical focus...
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts via CDN & Local Modules -->
+    <script src="./js/common/auth.js"></script>
+    <script src="./js/pages/gate.js"></script>
+  </body>
+</html>

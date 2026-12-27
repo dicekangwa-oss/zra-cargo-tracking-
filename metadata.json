@@ -1,0 +1,6 @@
+{
+  "name": "ZRA Sentinel - National Cargo Tracking System",
+  "description": "Zambia Revenue Authority National Transit Cargo Monitoring System with Sentinel Hub (Police/Customs), Sentinel Control (Engineers), and Sentinel Gate (Border Ops).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

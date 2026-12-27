@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="100%" height="100%">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#002b57"/>
+      <stop offset="100%" stop-color="#00152b"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF066"/>
+      <stop offset="40%" stop-color="#FFD700"/>
+      <stop offset="100%" stop-color="#B8860B"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Shield Contour with Gold Border -->
+  <path d="M120 15 C175 15 215 35 215 90 C215 160 155 205 120 225 C85 205 25 160 25 90 C25 35 65 15 120 15 Z"
+        fill="url(#shieldGrad)" stroke="url(#goldGrad)" stroke-width="6" filter="url(#shadow)"/>
+
+  <!-- Inner Security Ring -->
+  <circle cx="120" cy="115" r="70" fill="none" stroke="#FFD700" stroke-width="2" stroke-dasharray="6,4" opacity="0.4"/>
+  <circle cx="120" cy="115" r="54" fill="none" stroke="#FFD700" stroke-width="1.5" opacity="0.6"/>
+
+  <!-- Zambian Tricolor Accents (Green, Red, Black, Orange) -->
+  <g transform="translate(60, 48)">
+    <rect x="0" y="0" width="30" height="6" fill="#198754" rx="2"/>
+    <rect x="35" y="0" width="25" height="6" fill="#dc3545" rx="2"/>
+    <rect x="65" y="0" width="25" height="6" fill="#111111" rx="2"/>
+    <rect x="95" y="0" width="25" height="6" fill="#fd7e14" rx="2"/>
+  </g>
+
+  <!-- Sentinel Eagle & Radar Icon -->
+  <g transform="translate(120, 115) scale(0.9)">
+    <!-- Radar Sweep Effect -->
+    <path d="M0 0 L38 -38 A54 54 0 0 0 -38 -38 Z" fill="url(#goldGrad)" opacity="0.25"/>
+    <!-- Central Tracking Node -->
+    <circle cx="0" cy="0" r="14" fill="#FFD700" stroke="#001f3f" stroke-width="3"/>
+    <circle cx="0" cy="0" r="6" fill="#4CAF50"/>
+    <!-- Orbit Rings -->
+    <ellipse cx="0" cy="0" rx="36" ry="16" fill="none" stroke="#FFD700" stroke-width="2.5" transform="rotate(-25)"/>
+    <ellipse cx="0" cy="0" rx="36" ry="16" fill="none" stroke="#FFD700" stroke-width="2.5" transform="rotate(25)"/>
+  </g>
+
+  <!-- ZRA Text Banner -->
+  <text x="120" y="195" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-weight="900" font-size="19" fill="#FFD700" letter-spacing="4">
+    ZRA SENTINEL
+  </text>
+  <text x="120" y="209" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-weight="500" font-size="8" fill="#FFF" letter-spacing="1.5">
+    REPUBLIC OF ZAMBIA
+  </text>
+</svg>

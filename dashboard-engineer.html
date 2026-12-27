@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZRA Sentinel - Control | IoT Device Health & MDM</title>
+    <meta name="description" content="Zambia Revenue Authority National Transit Cargo Monitoring System. Hardware Diagnostics & Remote MDM Console." />
+    <meta property="og:title" content="ZRA Sentinel - Control | IoT Device Health & MDM" />
+    <meta property="og:description" content="Zambia Revenue Authority National Transit Cargo Monitoring System. Hardware Diagnostics & Remote MDM Console." />
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- Master CSS -->
+    <link rel="stylesheet" href="./css/style.css" />
+
+    <!-- Theme Initialization Script (Immediate execution prevents FOIC) -->
+    <script src="./js/common/theme.js"></script>
+  </head>
+  <body>
+    <div class="app-viewport">
+      <!-- Master Top Command Bar -->
+      <header class="top-command-bar">
+        <div class="brand-zone">
+          <div class="brand-crest">
+            <i class="fa-solid fa-microchip" style="color: var(--royal-gold); font-size: 1.1rem;"></i>
+          </div>
+          <div class="brand-title-wrap">
+            <span class="brand-title">ZRA SENTINEL <span>·</span> CONTROL</span>
+            <span class="brand-sub">Hardware Diagnostics & Remote MDM Console</span>
+          </div>
+        </div>
+
+        <!-- Center Module Navigation Tabs -->
+        <nav class="module-nav">
+          <a href="dashboard-hub.html" class="module-nav-link">
+            <i class="fa-solid fa-satellite-dish"></i> Sentinel Hub
+          </a>
+          <a href="dashboard-engineer.html" class="module-nav-link active">
+            <i class="fa-solid fa-microchip"></i> Sentinel Control
+          </a>
+          <a href="dashboard-gate.html" class="module-nav-link">
+            <i class="fa-solid fa-truck-ramp-box"></i> Sentinel Gate
+          </a>
+        </nav>
+
+        <!-- Right System Status & Profile -->
+        <div class="action-zone">
+          <button id="btn-theme-toggle" class="btn btn-ghost btn-sm" title="Toggle Light / Dark Mode">
+            <i class="fa-solid fa-sun" style="color: var(--royal-gold);"></i>
+          </button>
+
+          <button id="btn-refresh-telemetry" class="btn btn-ghost btn-sm" title="Refresh Live Readings">
+            <i class="fa-solid fa-rotate"></i> Refresh Telemetry
+          </button>
+
+          <div class="clock-telemetry" id="live-clock-text">
+            <i class="fa-regular fa-clock"></i> --:--:-- CAT
+          </div>
+
+          <div class="officer-badge">
+            <span class="avatar-dot"></span>
+            <div>
+              <div class="officer-name" id="session-user-name">Eng. Kondwani Banda</div>
+              <div class="officer-role" id="session-user-badge">ZRA-ENG-049 · Tech Ops HQ</div>
+            </div>
+          </div>
+
+          <button id="btn-logout" class="btn btn-ghost btn-sm" title="Sign Out">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Operational Stage (Scrollable Surface) -->
+      <div class="full-surface-layout">
+        <!-- Top Telemetry KPI Row -->
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+          <div class="command-panel" style="padding: 1rem;">
+            <span class="command-label">Registered IoT Seals</span>
+            <div style="font-family: var(--font-headings); font-size: 1.6rem; font-weight: 800; color: var(--text-main);" id="metric-total-devices">
+              6
+            </div>
+            <div class="clean-meta" style="margin-top: 0.25rem;">
+              <span class="status-bulb nominal"></span>
+              <span>All Hardware Cryptographically Enrolled</span>
+            </div>
+          </div>
+
+          <div class="command-panel" style="padding: 1rem;">
+            <span class="command-label">Active Transmitting Nodes</span>
+            <div style="font-family: var(--font-headings); font-size: 1.6rem; font-weight: 800; color: var(--frosted-grass);" id="metric-online-devices">
+              3
+            </div>
+            <div class="clean-meta" style="margin-top: 0.25rem;">
+              <span>Cellular APN + Iridium Link Nominal</span>
+            </div>
+          </div>
+
+          <div class="command-panel" style="padding: 1rem;">
+            <span class="command-label">Critical Hardware Breaches</span>
+            <div style="font-family: var(--font-headings); font-size: 1.6rem; font-weight: 800; color: var(--crimson-alert);" id="metric-critical-devices">
+              2
+            </div>
+            <div class="clean-meta" style="margin-top: 0.25rem;">
+              <span class="status-bulb breach"></span>
+              <span style="color: var(--crimson-alert);">Wire Severed or Sterilized</span>
+            </div>
+          </div>
+
+          <div class="command-panel" style="padding: 1rem;">
+            <span class="command-label">Fleet Mean Battery</span>
+            <div style="font-family: var(--font-headings); font-size: 1.6rem; font-weight: 800; color: var(--royal-gold);" id="metric-avg-battery">
+              64%
+            </div>
+            <div class="clean-meta" style="margin-top: 0.25rem;">
+              <span>Lithium Iron Phosphate (LiFePO4)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- High-Density Hardware Inventory Panel -->
+        <div class="command-panel">
+          <div class="command-panel-header">
+            <div class="command-panel-title">
+              <i class="fa-solid fa-server"></i>
+              Hardware Diagnostic Registry & Over-The-Air MDM Terminal
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.65rem;">
+              <!-- Search -->
+              <input 
+                type="text" 
+                id="device-search" 
+                class="command-input" 
+                placeholder="Search Device ID, Plate, Corridor..." 
+                style="width: 260px; padding: 0.35rem 0.65rem; font-size: 0.78rem;"
+              />
+
+              <!-- Status Filters -->
+              <div style="display: flex; gap: 2px;">
+                <button class="btn btn-sm btn-ghost eng-filter-btn active" data-status="all">All</button>
+                <button class="btn btn-sm btn-ghost eng-filter-btn" data-status="good">Good</button>
+                <button class="btn btn-sm btn-ghost eng-filter-btn" data-status="warning">Warning</button>
+                <button class="btn btn-sm btn-ghost eng-filter-btn" data-status="critical">Critical</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="tactical-table-wrapper">
+            <table class="tactical-table">
+              <thead>
+                <tr>
+                  <th>Device Identifier</th>
+                  <th>Bound Target & Corridor</th>
+                  <th>Battery Health</th>
+                  <th>Cellular / RF Telemetry</th>
+                  <th>Diagnostic Status</th>
+                  <th>Firmware</th>
+                  <th style="text-align: right;">OTA Commands</th>
+                </tr>
+              </thead>
+              <tbody id="device-table-body">
+                <!-- Dynamically populated by engineer.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Live MDM Terminal & Command Audit Trail -->
+        <div class="command-panel">
+          <div class="command-panel-header">
+            <div class="command-panel-title">
+              <i class="fa-solid fa-terminal"></i>
+              Live Over-The-Air MDM Command Queue & Audit Log
+            </div>
+            <span class="clean-meta font-mono">BROKER: MQTT-TLS://iot.zra.gov.zm:8883</span>
+          </div>
+
+          <div id="audit-log-body" style="font-family: var(--font-mono); font-size: 0.78rem; display: flex; flex-direction: column; gap: 0.35rem;">
+            <!-- Populated dynamically by engineer.js -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts via CDN & Local Modules -->
+    <script src="./js/common/auth.js"></script>
+    <script src="./js/pages/engineer.js"></script>
+  </body>
+</html>

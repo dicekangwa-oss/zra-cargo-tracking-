@@ -1,11 +1,41 @@
-<div align="center">
+# ZRA Sentinel — National Transit Cargo Monitoring Portal
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Web frontend for **ZRA Sentinel**, featuring three role-based dashboards:
+- **Sentinel Hub (`dashboard-hub.html`)** — Live transit map (MapLibre GL JS) and alert monitoring
+- **Sentinel Control (`dashboard-engineer.html`)** — Device health telemetry and remote MDM commands
+- **Sentinel Gate (`dashboard-gate.html`)** — Border entry/exit E-Seal issuance and return clearance
 
-  <h1>Built with AI Studio</h2>
+All Google Fonts have been removed in favor of native system font stacks so the UI loads immediately with zero external font requests.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Opening & Running in VS Code
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+### Option 1: Live Server (No Node.js required)
+1. Open this folder (or just the `zra-sentinel-web/` folder) in **VS Code**.
+2. Install the recommended **Live Server** extension (`ritwickdey.LiveServer`).
+3. Right-click `index.html` and select **Open with Live Server**.
+4. The app opens at `http://127.0.0.1:5500/index.html`.
 
-</div>
+### Option 2: Vite Dev Server (Node.js)
+```bash
+npm install
+npm run dev
+```
+The app runs at `http://localhost:3000`.
+
+### Production Build & Preview
+```bash
+npm run build
+npm run preview
+```
+
+### Included VS Code Config
+- `.vscode/settings.json` — Editor formatting and Live Server configuration
+- `.vscode/extensions.json` — Recommended extensions
+- `.vscode/tasks.json` — One-click tasks for dev, build, preview, and type check
+- `.vscode/launch.json` — Chrome debugging profiles for Vite and Live Server
+
+## Demo Sign-In Accounts
+On `index.html`, click **Officer Sign In** and select any role card, or enter:
+- `police` — Sentinel Hub (Customs / Police Command)
+- `engineer` — Sentinel Control (Hardware Diagnostics)
+- `border` — Sentinel Gate (Border Clearance Operations)

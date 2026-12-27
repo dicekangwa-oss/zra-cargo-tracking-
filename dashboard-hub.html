@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZRA Sentinel - Hub | Live Transit Command</title>
+    <meta name="description" content="Zambia Revenue Authority National Transit Cargo Monitoring System. Police & Customs Command Hub." />
+    <meta property="og:title" content="ZRA Sentinel - Hub | Live Transit Command" />
+    <meta property="og:description" content="Zambia Revenue Authority National Transit Cargo Monitoring System. Police & Customs Command Hub." />
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- MapLibre GL JS CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+
+    <!-- Master CSS -->
+    <link rel="stylesheet" href="./css/style.css" />
+
+    <!-- Theme Initialization Script (Immediate execution prevents FOIC) -->
+    <script src="./js/common/theme.js"></script>
+  </head>
+  <body>
+    <div class="app-viewport">
+      <!-- Master Top Command Bar -->
+      <header class="top-command-bar">
+        <div class="brand-zone">
+          <div class="brand-crest">
+            <i class="fa-solid fa-shield-halved" style="color: var(--royal-gold); font-size: 1.1rem;"></i>
+          </div>
+          <div class="brand-title-wrap">
+            <span class="brand-title">ZRA SENTINEL <span>·</span> HUB</span>
+            <span class="brand-sub">Transit Police & Interceptor Command</span>
+          </div>
+        </div>
+
+        <!-- Center Module Navigation Tabs -->
+        <nav class="module-nav">
+          <a href="dashboard-hub.html" class="module-nav-link active">
+            <i class="fa-solid fa-satellite-dish"></i> Sentinel Hub
+          </a>
+          <a href="dashboard-engineer.html" class="module-nav-link">
+            <i class="fa-solid fa-microchip"></i> Sentinel Control
+          </a>
+          <a href="dashboard-gate.html" class="module-nav-link">
+            <i class="fa-solid fa-truck-ramp-box"></i> Sentinel Gate
+          </a>
+        </nav>
+
+        <!-- Right System Status & Profile -->
+        <div class="action-zone">
+          <button id="btn-theme-toggle" class="btn btn-ghost btn-sm" title="Toggle Light / Dark Mode">
+            <i class="fa-solid fa-sun" style="color: var(--royal-gold);"></i>
+          </button>
+
+          <button id="btn-simulate-tamper" class="btn btn-danger btn-sm" title="Simulate Emergency Breach">
+            <i class="fa-solid fa-triangle-exclamation"></i> Simulate Breach
+          </button>
+
+          <div class="clock-telemetry" id="live-clock-text">
+            <i class="fa-regular fa-clock"></i> --:--:-- CAT
+          </div>
+
+          <div class="officer-badge">
+            <span class="avatar-dot"></span>
+            <div>
+              <div class="officer-name" id="session-user-name">Insp. Mwamba Chilufya</div>
+              <div class="officer-role" id="session-user-badge">ZP-8842 · Lusaka Command</div>
+            </div>
+          </div>
+
+          <button id="btn-logout" class="btn btn-ghost btn-sm" title="Sign Out">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Operational Stage: 100% Height Command Canvas -->
+      <main class="main-stage">
+        <!-- Full Viewport Map Canvas -->
+        <div class="map-canvas-container">
+          <div id="sentinel-map"></div>
+
+          <!-- Top Floating Tactical Ribbon -->
+          <div class="map-tactical-ribbon">
+            <!-- KPIs -->
+            <div class="ribbon-group">
+              <div class="kpi-chip">
+                <span class="chip-label">Monitored</span>
+                <span class="chip-val" id="metric-total-trucks">5</span>
+              </div>
+              <div class="kpi-chip alert-chip">
+                <span class="chip-label">Breaches</span>
+                <span class="chip-val" id="metric-active-alerts">2</span>
+              </div>
+              <div class="kpi-chip success-chip">
+                <span class="chip-label">Compliance</span>
+                <span class="chip-val" id="metric-compliance">80%</span>
+              </div>
+              <div class="kpi-chip">
+                <span class="chip-label">Mean Speed</span>
+                <span class="chip-val" id="metric-avg-speed">50 km/h</span>
+              </div>
+            </div>
+
+            <!-- Corridor Quick View Presets -->
+            <div class="ribbon-group">
+              <span class="clean-meta" style="color: var(--royal-gold); font-weight: 700; margin-right: 2px;">
+                <i class="fa-solid fa-route"></i> CORRIDOR:
+              </span>
+              <div class="corridor-pills">
+                <button class="corridor-pill-btn active" onclick="window.hubController.zoomToCorridor('zambia')">Zambia Overview</button>
+                <button class="corridor-pill-btn" onclick="window.hubController.zoomToCorridor('copperbelt')">Copperbelt T2</button>
+                <button class="corridor-pill-btn" onclick="window.hubController.zoomToCorridor('chirundu')">Chirundu Border</button>
+                <button class="corridor-pill-btn" onclick="window.hubController.zoomToCorridor('great_north')">Great North Road</button>
+                <button class="corridor-pill-btn" onclick="window.hubController.zoomToCorridor('southern')">Kazungula T1</button>
+              </div>
+            </div>
+
+            <!-- Filter Switches -->
+            <div class="ribbon-group">
+              <button class="btn btn-sm btn-ghost fleet-filter-btn active" data-filter="all">All Fleet</button>
+              <button class="btn btn-sm btn-ghost fleet-filter-btn" data-filter="alerts">Breaches</button>
+              <button class="btn btn-sm btn-ghost fleet-filter-btn" data-filter="safe">Nominal</button>
+              <button id="btn-toggle-3d" class="btn btn-sm btn-ghost" title="Toggle 3D Drone Perspective">
+                <i class="fa-solid fa-cube" style="color: var(--royal-gold);"></i> 3D View
+              </button>
+              <button id="btn-reset-map" class="btn btn-sm btn-primary" title="Recenter View">
+                <i class="fa-solid fa-crosshairs"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Floating Target Telemetry HUD -->
+          <div id="target-hud-bar" class="map-target-hud">
+            <!-- Dynamically populated by hub.js when vehicle focused -->
+          </div>
+        </div>
+
+        <!-- Right Side Tactical Dock Drawer -->
+        <aside class="map-dock-drawer">
+          <div class="dock-header">
+            <div class="dock-title">
+              <i class="fa-solid fa-shield-halved" style="color: var(--royal-gold);"></i>
+              OPERATIONAL DOCK
+            </div>
+            <div class="clean-meta">
+              <span class="status-bulb breach"></span>
+              <span style="color: var(--crimson-alert); font-weight: 700;" id="dock-alert-count">2 ACTIVE</span>
+            </div>
+          </div>
+
+          <!-- Dock Switcher Tabs -->
+          <div class="dock-tabs">
+            <button id="dock-btn-alerts" class="dock-tab-btn active" onclick="window.hubController.switchDockTab('alerts')">
+              <i class="fa-solid fa-triangle-exclamation"></i> Security Breaches (<span id="dock-badge-alerts">2</span>)
+            </button>
+            <button id="dock-btn-manifest" class="dock-tab-btn" onclick="window.hubController.switchDockTab('manifest')">
+              <i class="fa-solid fa-list-check"></i> Fleet Manifest (<span id="dock-badge-fleet">5</span>)
+            </button>
+          </div>
+
+          <!-- Dock Scrollable Body -->
+          <div class="dock-body" id="dock-content-area">
+            <!-- Populated dynamically by hub.js -->
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <!-- Scripts via CDN & Local Modules -->
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script src="./js/common/auth.js"></script>
+    <script src="./js/modules/map-engine.js"></script>
+    <script src="./js/pages/hub.js"></script>
+  </body>
+</html>
